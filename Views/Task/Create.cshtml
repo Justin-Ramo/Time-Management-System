@@ -1,0 +1,203 @@
+@model TimeManagementSystem.Models.ProjectTask
+@{
+    ViewData["Title"] = "Create Task";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-plus me-2 text-white"></i>Create New Task
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Show validation errors -->
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Please fix the following errors:
+                            <ul class="mb-0 mt-2">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                    
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.Error
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post" id="taskForm">
+                        <div class="mb-3">
+                            <label for="Title" class="form-label">Title *</label>
+                            <input type="text" id="Title" name="Title" class="form-control" 
+                                   value="@Model?.Title" 
+                                   placeholder="Enter task title" required />
+                            @if (ViewData.ModelState["Title"]?.Errors.Any() == true)
+                            {
+                                <span class="text-danger">@ViewData.ModelState["Title"]?.Errors.First().ErrorMessage</span>
+                            }
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Description" class="form-label">Description</label>
+                            <textarea id="Description" name="Description" class="form-control" rows="3"
+                                      placeholder="Enter task description">@Model?.Description</textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="UserId" class="form-label">Assign To *</label>
+                                    <select id="UserId" name="UserId" class="form-select" required>
+                                        <option value="">Select User</option>
+                                        @if (ViewBag.Users != null)
+                                        {
+                                            foreach (var user in ViewBag.Users)
+                                            {
+                                                <option value="@user.Id" 
+                                                        selected="@(Model?.UserId == user.Id ? "selected" : null)">
+                                                    @user.Username
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                    @if (ViewData.ModelState["UserId"]?.Errors.Any() == true)
+                                    {
+                                        <span class="text-danger">@ViewData.ModelState["UserId"]?.Errors.First().ErrorMessage</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="DueDate" class="form-label">Due Date *</label>
+                                    <input type="date" id="DueDate" name="DueDate" class="form-control" 
+                                           value="@(Model?.DueDate.ToString("yyyy-MM-dd") ?? DateTime.Today.AddDays(1).ToString("yyyy-MM-dd"))" 
+                                           min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                    @if (ViewData.ModelState["DueDate"]?.Errors.Any() == true)
+                                    {
+                                        <span class="text-danger">@ViewData.ModelState["DueDate"]?.Errors.First().ErrorMessage</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="Priority" class="form-label">Priority</label>
+                                    <select id="Priority" name="Priority" class="form-select">
+                                        <option value="low" selected="@(Model?.Priority == "low" ? "selected" : null)">Low</option>
+                                        <option value="medium" selected="@(Model?.Priority == "medium" || Model?.Priority == null ? "selected" : null)">Medium</option>
+                                        <option value="high" selected="@(Model?.Priority == "high" ? "selected" : null)">High</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="EstimatedHours" class="form-label">Estimated Hours</label>
+                                    <input type="number" id="EstimatedHours" name="EstimatedHours" 
+                                           step="0.5" min="0" class="form-control" 
+                                           value="@(Model?.EstimatedHours > 0 ? Model.EstimatedHours : 1)" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hidden fields for default values -->
+                        <input type="hidden" name="Status" value="pending" />
+                        <input type="hidden" name="ActualHours" value="0" />
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="AllTasks" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-1"></i>Back to List
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-save me-1"></i>Create Task
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to tomorrow if not already set
+            const dueDateInput = document.getElementById('DueDate');
+            if (dueDateInput && !dueDateInput.value) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                dueDateInput.value = tomorrow.toISOString().split('T')[0];
+            }
+
+            // Form validation
+            const taskForm = document.getElementById('taskForm');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (taskForm) {
+                taskForm.addEventListener('submit', function(e) {
+                    // Clear previous error styling
+                    const errorFields = taskForm.querySelectorAll('.is-invalid');
+                    errorFields.forEach(field => field.classList.remove('is-invalid'));
+                    
+                    let isValid = true;
+                    
+                    // Validate Title
+                    const titleInput = document.getElementById('Title');
+                    if (!titleInput.value.trim()) {
+                        titleInput.classList.add('is-invalid');
+                        isValid = false;
+                    }
+                    
+                    // Validate User
+                    const userSelect = document.getElementById('UserId');
+                    if (!userSelect.value) {
+                        userSelect.classList.add('is-invalid');
+                        isValid = false;
+                    }
+                    
+                    // Validate Due Date
+                    if (!dueDateInput.value) {
+                        dueDateInput.classList.add('is-invalid');
+                        isValid = false;
+                    }
+                    
+                    if (!isValid) {
+                        e.preventDefault();
+                        alert('Please fill in all required fields marked with *');
+                        return false;
+                    }
+                    
+                    // Show loading state
+                    if (submitBtn) {
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Creating...';
+                        submitBtn.disabled = true;
+                    }
+                    
+                    return true;
+                });
+            }
+        });
+    </script>
+
+    <style>
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+        
+        .is-invalid:focus {
+            box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25) !important;
+        }
+    </style>
+}

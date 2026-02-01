@@ -1,0 +1,360 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card glass-card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-crown fa-4x text-warning mb-3"></i>
+                    <h1 class="display-6 fw-bold text-white">Admin Dashboard</h1>
+                    <p class="lead text-white">Welcome back, @Context.Session.GetString("Username")! Manage your team efficiently.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Overview -->
+    <div class="row mb-4">
+        <div class="col-md-2 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h3 class="text-primary mb-1">@ViewBag.UserCount</h3>
+                    <p class="text-muted mb-0">Total Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-tasks fa-2x text-info mb-2"></i>
+                    <h3 class="text-info mb-1">@ViewBag.TaskCount</h3>
+                    <p class="text-muted mb-0">Total Tasks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h3 class="text-success mb-1">@ViewBag.CompletedTasks</h3>
+                    <p class="text-muted mb-0">Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                    <h3 class="text-warning mb-1">@ViewBag.TotalHours</h3>
+                    <p class="text-muted mb-0">Hours Logged</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+                    <h3 class="text-danger mb-1">@ViewBag.OverdueTasks</h3>
+                    <p class="text-muted mb-0">Overdue Tasks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-2x text-purple mb-2"></i>
+                    <h3 class="text-purple mb-1">@ViewBag.Productivity</h3>
+                    <p class="text-muted mb-0">Productivity %</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications & Alerts -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="fas fa-bell me-2 text-white"></i>System Notifications
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.OverdueTasksCount > 0)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>@ViewBag.OverdueTasksCount tasks are overdue!</strong> 
+                            <a href="/Task/AllTasks?filter=overdue" class="alert-link">View overdue tasks</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Great news!</strong> No overdue tasks in the system.
+                        </div>
+                    }
+
+                    @if (ViewBag.PendingTasksCount > 0)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-clock me-2"></i>
+                            <strong>@ViewBag.PendingTasksCount tasks are pending.</strong> 
+                            <a href="/Task/AllTasks?filter=pending" class="alert-link">Review pending tasks</a>
+                        </div>
+                    }
+
+                    @if (ViewBag.InProgressTasksCount > 0)
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-spinner me-2"></i>
+                            <strong>@ViewBag.InProgressTasksCount tasks are in progress.</strong> 
+                            <a href="/Task/AllTasks?filter=in_progress" class="alert-link">Monitor active tasks</a>
+                        </div>
+                    }
+
+                    @if (ViewBag.HighPriorityTasksCount > 0)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>@ViewBag.HighPriorityTasksCount high priority tasks need attention.</strong> 
+                            <a href="/Task/AllTasks?filter=high" class="alert-link">View high priority tasks</a>
+                        </div>
+                    }
+
+                    @if (ViewBag.NoRecentActivityUsersCount > 0)
+                    {
+                        <div class="alert alert-secondary">
+                            <i class="fas fa-user-clock me-2"></i>
+                            <strong>@ViewBag.NoRecentActivityUsersCount users haven't logged time recently.</strong> 
+                            <a href="/User" class="alert-link">Check user activity</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="fas fa-rocket me-2 text-white"></i>Management Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <a href="/Task/Create" class="btn btn-primary btn-lg w-100 py-3">
+                                <i class="fas fa-plus-circle fa-2x mb-2"></i><br>
+                                Create Task
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/User" class="btn btn-info btn-lg w-100 py-3">
+                                <i class="fas fa-user-cog fa-2x mb-2"></i><br>
+                                Manage Users
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/Task/AllTasks" class="btn btn-warning btn-lg w-100 py-3">
+                                <i class="fas fa-list-alt fa-2x mb-2"></i><br>
+                                All Tasks
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/TimeEntry" class="btn btn-success btn-lg w-100 py-3">
+                                <i class="fas fa-history fa-2x mb-2"></i><br>
+                                Time Entries
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Overview -->
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="fas fa-chart-pie me-2 text-white"></i>Task Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-4">
+                        <div class="mb-3">
+                            <span class="badge bg-success me-2">Completed</span>
+                            <span class="text-muted">@ViewBag.CompletedTasks tasks (@GetPercentage(ViewBag.CompletedTasks, ViewBag.TaskCount)%)</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="badge bg-warning me-2">In Progress</span>
+                            <span class="text-muted">@ViewBag.InProgressTasks tasks (@GetPercentage(ViewBag.InProgressTasks, ViewBag.TaskCount)%)</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="badge bg-secondary me-2">Pending</span>
+                            <span class="text-muted">@ViewBag.PendingTasks tasks (@GetPercentage(ViewBag.PendingTasks, ViewBag.TaskCount)%)</span>
+                        </div>
+                        @if (ViewBag.OverdueTasks > 0)
+                        {
+                            <div class="mb-3">
+                                <span class="badge bg-danger me-2">Overdue</span>
+                                <span class="text-muted">@ViewBag.OverdueTasks tasks (@GetPercentage(ViewBag.OverdueTasks, ViewBag.TaskCount)%)</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="fas fa-exclamation-triangle me-2 text-white"></i>Priority Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-4">
+                        <div class="mb-3">
+                            <span class="badge bg-danger me-2">High</span>
+                            <span class="text-muted">@ViewBag.HighPriority tasks (@GetPercentage(ViewBag.HighPriority, ViewBag.TaskCount)%)</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="badge bg-warning me-2">Medium</span>
+                            <span class="text-muted">@ViewBag.MediumPriority tasks (@GetPercentage(ViewBag.MediumPriority, ViewBag.TaskCount)%)</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="badge bg-info me-2">Low</span>
+                            <span class="text-muted">@ViewBag.LowPriority tasks (@GetPercentage(ViewBag.LowPriority, ViewBag.TaskCount)%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-purple text-white">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="fas fa-chart-line me-2 text-white"></i>Performance Metrics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-4">
+                        <div class="mb-3">
+                            <i class="fas fa-tachometer-alt fa-2x text-primary mb-2"></i>
+                            <h5>Task Completion Rate</h5>
+                            <div class="progress mb-2" style="height: 20px;">
+                                @{
+                                    var completionRate = ViewBag.TaskCount > 0 ? (ViewBag.CompletedTasks * 100 / ViewBag.TaskCount) : 0;
+                                }
+                                <div class="progress-bar bg-success" style="width: @completionRate%">@completionRate%</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <i class="fas fa-hourglass-half fa-2x text-warning mb-2"></i>
+                            <h5>Time Utilization</h5>
+                            <div class="progress mb-2" style="height: 20px;">
+                                @{
+                                    var timeUtilization = ViewBag.TaskCount > 0 ? (ViewBag.TotalHours / (ViewBag.TaskCount * 10)) * 100 : 0;
+                                    timeUtilization = Math.Min(100, Math.Max(0, timeUtilization));
+                                }
+                                <div class="progress-bar bg-info" style="width: @timeUtilization%">@timeUtilization.ToString("0")%</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <i class="fas fa-users fa-2x text-purple mb-2"></i>
+                            <h5>Active Users</h5>
+                            <h3 class="text-purple">@ViewBag.ActiveUsersCount / @ViewBag.UserCount</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@{
+    string GetPercentage(int value, int total)
+    {
+        if (total == 0) return "0";
+        return ((value * 100) / total).ToString();
+    }
+}
+
+<style>
+    .glass-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+    .stat-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid var(--primary);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .btn-lg {
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-lg:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .bg-purple {
+        background-color: #6f42c1 !important;
+    }
+    
+    .text-purple {
+        color: #6f42c1 !important;
+    }
+    
+    .alert {
+        border-left: 4px solid;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    
+    .alert-danger {
+        border-left-color: #dc3545;
+    }
+    
+    .alert-warning {
+        border-left-color: #ffc107;
+    }
+    
+    .alert-info {
+        border-left-color: #17a2b8;
+    }
+    
+    .alert-success {
+        border-left-color: #28a745;
+    }
+    
+    .alert-secondary {
+        border-left-color: #6c757d;
+    }
+    
+    .progress {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+</style>

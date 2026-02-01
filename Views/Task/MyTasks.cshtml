@@ -1,0 +1,277 @@
+@model List<TimeManagementSystem.Models.ProjectTask>
+@{
+    ViewData["Title"] = "My Tasks";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-white"><i class="fas fa-tasks me-2 text-white"></i>My Tasks</h2>
+            <p class="text-white mb-0">Tasks assigned to you</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-triangle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var task in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card task-card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0 text-truncate text-white">@task.Title</h5>
+                            <span class="badge @GetPriorityBadgeClass(task.Priority)">
+                                @task.Priority
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text text-muted">@(string.IsNullOrEmpty(task.Description) ? "No description provided." : task.Description)</p>
+                            
+                            <div class="task-meta">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>Due: @task.DueDate.ToString("MMM dd, yyyy")
+                                    </small>
+                                    @if (task.DueDate < DateTime.Today && task.Status != "completed")
+                                    {
+                                        <span class="badge bg-danger">Overdue</span>
+                                    }
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>Est: @task.EstimatedHours hrs
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-history me-1"></i>Act: @task.ActualHours hrs
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <div class="task-actions mt-3 pt-3 border-top">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="status-display">
+                                        <span class="badge @GetStatusBadgeClass(task.Status)">
+                                            <i class="@GetStatusIcon(task.Status) me-1"></i>@GetStatusText(task.Status)
+                                        </span>
+                                    </div>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="/Task/Details/@task.Id" class="btn btn-info" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar-plus me-1"></i>Created: @task.CreatedAt.ToString("MMM dd")
+                                </small>
+                                @if (task.Status != "completed")
+                                {
+                                    <div class="status-change-buttons">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            @if (task.Status != "pending")
+                                            {
+                                                <form method="post" action="/Task/UpdateStatus" class="d-inline">
+                                                    <input type="hidden" name="taskId" value="@task.Id" />
+                                                    <input type="hidden" name="status" value="pending" />
+                                                    <button type="submit" class="btn btn-outline-secondary btn-sm" title="Mark as Pending">
+                                                        <i class="fas fa-clock"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            @if (task.Status != "in_progress")
+                                            {
+                                                <form method="post" action="/Task/UpdateStatus" class="d-inline">
+                                                    <input type="hidden" name="taskId" value="@task.Id" />
+                                                    <input type="hidden" name="status" value="in_progress" />
+                                                    <button type="submit" class="btn btn-outline-warning btn-sm" title="Mark as In Progress">
+                                                        <i class="fas fa-spinner"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            @if (task.Status != "completed")
+                                            {
+                                                <form method="post" action="/Task/UpdateStatus" class="d-inline">
+                                                    <input type="hidden" name="taskId" value="@task.Id" />
+                                                    <input type="hidden" name="status" value="completed" />
+                                                    <button type="submit" class="btn btn-outline-success btn-sm" title="Mark as Completed">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Task Statistics -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5><i class="fas fa-chart-pie me-2"></i>My Task Overview</h5>
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <h3 class="text-primary mb-1">@Model.Count</h3>
+                                    <small class="text-muted">Total Tasks</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <h3 class="text-success mb-1">@Model.Count(t => t.Status == "completed")</h3>
+                                    <small class="text-muted">Completed</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <h3 class="text-warning mb-1">@Model.Count(t => t.Status == "in_progress")</h3>
+                                    <small class="text-muted">In Progress</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3">
+                                    <h3 class="text-secondary mb-1">@Model.Count(t => t.Status == "pending")</h3>
+                                    <small class="text-muted">Pending</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-tasks fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No Tasks Assigned</h4>
+            <p class="text-muted mb-4">You don't have any tasks assigned to you yet.</p>
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Contact your administrator to get assigned tasks.
+            </div>
+        </div>
+    }
+</div>
+
+@{
+    string GetStatusBadgeClass(string status)
+    {
+        return status switch
+        {
+            "completed" => "bg-success",
+            "in_progress" => "bg-warning",
+            "pending" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+
+    string GetStatusIcon(string status)
+    {
+        return status switch
+        {
+            "completed" => "fas fa-check-circle",
+            "in_progress" => "fas fa-spinner",
+            "pending" => "fas fa-clock",
+            _ => "fas fa-clock"
+        };
+    }
+
+    string GetStatusText(string status)
+    {
+        return status switch
+        {
+            "completed" => "Completed",
+            "in_progress" => "In Progress",
+            "pending" => "Pending",
+            _ => status
+        };
+    }
+
+    string GetPriorityBadgeClass(string priority)
+    {
+        return priority switch
+        {
+            "high" => "bg-danger",
+            "medium" => "bg-warning",
+            "low" => "bg-info",
+            _ => "bg-secondary"
+        };
+    }
+}
+
+<style>
+    .task-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid var(--primary);
+    }
+
+    .task-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .task-meta {
+        font-size: 0.85rem;
+    }
+
+    .task-actions {
+        font-size: 0.9rem;
+    }
+
+    .badge {
+        font-size: 0.8em;
+        padding: 0.5em 0.8em;
+        font-weight: 500;
+    }
+    
+    .form-select-sm {
+        width: auto;
+        display: inline-block;
+    }
+    
+    .btn-group-sm > .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .status-change-buttons .btn-group {
+        gap: 2px;
+    }
+    
+    .status-change-buttons .btn {
+        border-radius: 4px;
+        padding: 0.2rem 0.4rem;
+    }
+    
+    .status-display .badge {
+        min-width: 100px;
+        text-align: center;
+    }
+</style>

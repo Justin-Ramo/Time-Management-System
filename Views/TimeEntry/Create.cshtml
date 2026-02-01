@@ -1,0 +1,197 @@
+@model TimeManagementSystem.Models.TimeEntry
+@{
+    ViewData["Title"] = "Log Time Entry";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0 text-white">
+                        <i class="fas fa-clock me-2 text-white"></i>Log Time Entry
+                    </h3>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>@ViewBag.Error
+                        </div>
+                    }
+
+                    <form method="post" action="/TimeEntry/Create" id="timeEntryForm">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="TaskId" class="form-label">Task (Optional)</label>
+                                    <select name="TaskId" class="form-select" id="TaskId">
+                                        <option value="0">No Task - General Work</option>
+                                        @if (ViewBag.Tasks != null)
+                                        {
+                                            foreach (var task in ViewBag.Tasks)
+                                            {
+                                                <option value="@task.Id">@task.Title</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="EntryDate" class="form-label">Entry Date</label>
+                                    <input name="EntryDate" type="date" class="form-control" id="EntryDate" required 
+                                           value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                    <span class="text-danger" id="EntryDateError"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="StartTime" class="form-label">Start Time</label>
+                                    <input name="StartTime" type="datetime-local" class="form-control" id="StartTime" required 
+                                           value="@DateTime.Now.AddHours(-2).ToString("yyyy-MM-ddTHH:mm")" />
+                                    <span class="text-danger" id="StartTimeError"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="EndTime" class="form-label">End Time</label>
+                                    <input name="EndTime" type="datetime-local" class="form-control" id="EndTime" required 
+                                           value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                                    <span class="text-danger" id="EndTimeError"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="alert alert-info" id="durationAlert" style="display: none;">
+                                    <i class="fas fa-calculator me-2"></i>
+                                    <strong>Duration:</strong> <span id="durationText">0.00</span> hours
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Description" class="form-label">Description</label>
+                            <textarea name="Description" class="form-control" id="Description" rows="3" placeholder="What did you work on?" required>Test description</textarea>
+                            <span class="text-danger" id="DescriptionError"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/TimeEntry" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-1"></i>Back to List
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-save me-1"></i>Log Time
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('timeEntryForm');
+            const startInput = document.getElementById('StartTime');
+            const endInput = document.getElementById('EndTime');
+            const dateInput = document.getElementById('EntryDate');
+            const durationAlert = document.getElementById('durationAlert');
+            const durationText = document.getElementById('durationText');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Calculate duration function
+            function calculateDuration() {
+                const start = new Date(startInput.value);
+                const end = new Date(endInput.value);
+                
+                if (start && end && end > start) {
+                    const durationMs = end - start;
+                    const hours = (durationMs / (1000 * 60 * 60)).toFixed(2);
+                    return hours;
+                }
+                return null;
+            }
+
+            // Update duration display
+            function updateDurationDisplay() {
+                const duration = calculateDuration();
+                if (duration) {
+                    durationText.textContent = duration;
+                    durationAlert.style.display = 'block';
+                } else {
+                    durationAlert.style.display = 'none';
+                }
+            }
+
+            // Validate form before submission
+            form.addEventListener('submit', function(e) {
+                const start = new Date(startInput.value);
+                const end = new Date(endInput.value);
+                const entryDate = new Date(dateInput.value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                console.log('Form submission validation:');
+                console.log('Start:', startInput.value);
+                console.log('End:', endInput.value);
+                console.log('Entry Date:', dateInput.value);
+                
+                // Clear previous errors
+                document.querySelectorAll('.text-danger').forEach(el => el.textContent = '');
+                
+                let isValid = true;
+
+                // Validate times
+                if (!startInput.value) {
+                    document.getElementById('StartTimeError').textContent = 'Start time is required';
+                    isValid = false;
+                }
+                
+                if (!endInput.value) {
+                    document.getElementById('EndTimeError').textContent = 'End time is required';
+                    isValid = false;
+                }
+                
+                if (start && end && end <= start) {
+                    document.getElementById('EndTimeError').textContent = 'End time must be after start time';
+                    isValid = false;
+                }
+
+                // Validate entry date
+                if (entryDate > today) {
+                    document.getElementById('EntryDateError').textContent = 'Entry date cannot be in the future';
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+                    return false;
+                }
+                
+                // Disable button to prevent double submission
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Processing...';
+                
+                return true;
+            });
+
+            // Add event listeners for real-time validation
+            startInput.addEventListener('change', updateDurationDisplay);
+            endInput.addEventListener('change', updateDurationDisplay);
+            
+            // Initial calculation
+            updateDurationDisplay();
+        });
+    </script>
+}

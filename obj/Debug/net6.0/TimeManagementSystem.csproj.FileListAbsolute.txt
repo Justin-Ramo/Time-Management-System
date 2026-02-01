@@ -1,0 +1,5 @@
+C:\Users\Azul\TimeManagementSystem\obj\Debug\net6.0\TimeManagementSystem.csproj.AssemblyReference.cache
+C:\Users\Azul\TimeManagementSystem\obj\Debug\net6.0\TimeManagementSystem.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Azul\TimeManagementSystem\obj\Debug\net6.0\TimeManagementSystem.AssemblyInfoInputs.cache
+C:\Users\Azul\TimeManagementSystem\obj\Debug\net6.0\TimeManagementSystem.AssemblyInfo.cs
+C:\Users\Azul\TimeManagementSystem\obj\Debug\net6.0\TimeManagementSystem.csproj.CoreCompileInputs.cache

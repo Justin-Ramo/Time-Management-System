@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TimeFlow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="~/css/site.css" rel="stylesheet" />
+    <link href="~/css/components.css" rel="stylesheet" />
+    
+    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && 
+         (ViewContext.RouteData.Values["action"]?.ToString() == "Index" || 
+          ViewContext.RouteData.Values["action"]?.ToString() == "Register"))
+    {
+        <link href="~/css/auth.css" rel="stylesheet" />
+    }
+    else if (ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && 
+             (ViewContext.RouteData.Values["action"]?.ToString() == "AdminDashboard" || 
+              ViewContext.RouteData.Values["action"]?.ToString() == "UserDashboard"))
+    {
+        <link href="~/css/dashboard.css" rel="stylesheet" />
+    }
+    else
+    {
+        <link href="~/css/app.css" rel="stylesheet" />
+    }
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-clock me-2"></i>TimeFlow
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    @if (Context.Session.GetString("UserId") != null)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Home/@(Context.Session.GetString("Role") == "admin" ? "AdminDashboard" : "UserDashboard")">
+                                <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                            </a>
+                        </li>
+                        
+                        <!-- Tasks Dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="tasksDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-tasks me-1"></i>Tasks
+                            </a>
+                            <ul class="dropdown-menu shadow">
+                                @if (Context.Session.GetString("Role") == "admin")
+                                {
+                                    <li><a class="dropdown-item" href="/Task/AllTasks"><i class="fas fa-list-alt me-2 text-primary"></i>All Tasks</a></li>
+                                    <li><a class="dropdown-item" href="/Task/Create"><i class="fas fa-plus me-2 text-success"></i>Create Task</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+                                <li><a class="dropdown-item" href="/Task/MyTasks"><i class="fas fa-list-check me-2 text-info"></i>My Tasks</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Time Entries -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="/TimeEntry">
+                                <i class="fas fa-hourglass me-1"></i>
+                                <span>Time Entries</span>
+                            </a>
+                        </li>
+
+                        @if (Context.Session.GetString("Role") == "admin")
+                        {
+                            <!-- Admin Menu -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-cog me-1"></i>Admin
+                                </a>
+                                <ul class="dropdown-menu shadow">
+                                    <li><a class="dropdown-item" href="/User"><i class="fas fa-users me-2 text-primary"></i>User Details</a></li>
+                                    <li><a class="dropdown-item" href="/Task/AllTasks"><i class="fas fa-tasks me-2 text-info"></i>Task Management</a></li>
+                                    <li><a class="dropdown-item" href="/TimeEntry"><i class="fas fa-hourglass me-2 text-warning"></i>Time Entries</a></li>
+                                </ul>
+                            </li>
+                        }
+                    }
+                </ul>
+                
+                <!-- Right Side Navigation -->
+                <!-- Right Side Navigation -->
+<div class="navbar-nav">
+    @if (Context.Session.GetString("UserId") != null)
+    {
+        <!-- Role Badge (Desktop) -->
+        <span class="navbar-text d-none d-lg-block me-2">
+            <span class="badge @(Context.Session.GetString("Role") == "admin" ? "bg-danger" : "bg-success")">
+                <i class="fas fa-@(Context.Session.GetString("Role") == "admin" ? "crown" : "user") me-1"></i>
+                @Context.Session.GetString("Role")
+            </span>
+        </span>
+        
+        <!-- User Profile Dropdown -->
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                <div class="user-avatar bg-light text-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 14px;">
+                    @Context.Session.GetString("Username")?[0].ToString().ToUpper()
+                </div>
+                <span class="me-1">@Context.Session.GetString("Username")</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li>
+                    <span class="dropdown-item-text">
+                        <small class="text-muted">Signed in as</small>
+                        <br>
+                        <strong>@Context.Session.GetString("Username")</strong>
+                    </span>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item" href="/Home/@(Context.Session.GetString("Role") == "admin" ? "AdminDashboard" : "UserDashboard")">
+                        <i class="fas fa-tachometer-alt me-2 text-primary"></i>Dashboard
+                    </a>
+                </li>
+                @if (Context.Session.GetString("Role") == "user")
+                {
+                    <li>
+                        <a class="dropdown-item" href="/Task/MyTasks">
+                            <i class="fas fa-tasks me-2 text-info"></i>My Tasks
+                        </a>
+                    </li>
+                }
+                <li>
+                    <a class="dropdown-item" href="/TimeEntry">
+                        <i class="fas fa-history me-2 text-warning"></i>Time Entries
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item text-danger" href="/Home/Logout">
+                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                    </a>
+                </li>
+            </ul>
+        </li>
+    }
+    else
+    {
+        <a class="nav-link" href="/">
+            <i class="fas fa-sign-in-alt me-1"></i>Login
+        </a>
+        <a class="nav-link" href="/Home/Register">
+            <i class="fas fa-user-plus me-1"></i>Register
+        </a>
+    }
+</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container-fluid py-4">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-light border-top">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <span class="text-muted">
+                        <i class="fas fa-clock me-1 text-primary"></i>
+                        &copy; 2025 TimeFlow - Time Management System
+                    </span>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <span class="text-muted">
+                        <i class="fas fa-heart text-danger me-1"></i>
+                        Ancajas, Darle, Ramo, Sabang
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- jQuery for form validation -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Enhanced navigation functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Floating labels
+            const inputs = document.querySelectorAll('.floating-label .form-control');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('focused');
+                });
+                input.addEventListener('blur', function() {
+                    if (!this.value) {
+                        this.parentElement.classList.remove('focused');
+                    }
+                });
+                
+                // Initialize focused state if input has value
+                if (input.value) {
+                    input.parentElement.classList.add('focused');
+                }
+            });
+
+            // Active navigation highlighting
+            const currentPath = window.location.pathname;
+            
+            // Highlight direct nav links
+            document.querySelectorAll('.navbar-nav .nav-link:not(.dropdown-toggle)').forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                    link.innerHTML = '<i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i>' + link.innerHTML;
+                }
+            });
+
+            // Highlight dropdown parents
+            document.querySelectorAll('.dropdown-item').forEach(item => {
+                if (item.getAttribute('href') === currentPath) {
+                    const dropdown = item.closest('.dropdown');
+                    if (dropdown) {
+                        dropdown.querySelector('.nav-link').classList.add('active');
+                    }
+                }
+            });
+
+            // Add smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Auto-dismiss alerts after 5 seconds
+            const alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.style.opacity = '0';
+                        setTimeout(() => {
+                            if (alert.parentNode) {
+                                alert.remove();
+                            }
+                        }, 300);
+                    }
+                }, 5000);
+            });
+
+            // Add loading states to buttons - FIXED: Check if button exists
+            document.querySelectorAll('form').forEach(form => {
+                form.addEventListener('submit', function() {
+                    const submitBtn = this.querySelector('button[type="submit"], input[type="submit"]');
+                    if (submitBtn) {
+                        const originalHTML = submitBtn.innerHTML;
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+                        submitBtn.disabled = true;
+                        
+                        // Restore button after 10 seconds if still disabled (in case of error)
+                        setTimeout(() => {
+                            if (submitBtn.disabled) {
+                                submitBtn.innerHTML = originalHTML;
+                                submitBtn.disabled = false;
+                            }
+                        }, 10000);
+                    }
+                });
+            });
+        });
+
+        // Utility function to show loading state
+        function setLoadingState(button, isLoading) {
+            if (isLoading) {
+                const originalHTML = button.innerHTML;
+                button.setAttribute('data-original-html', originalHTML);
+                button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Loading...';
+                button.disabled = true;
+            } else {
+                const originalHTML = button.getAttribute('data-original-html') || button.innerHTML;
+                button.innerHTML = originalHTML;
+                button.disabled = false;
+            }
+        }
+
+        // Utility function for API calls with loading state
+        async function apiCall(url, options = {}, button = null) {
+            if (button) setLoadingState(button, true);
+            
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+                
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('API call failed:', error);
+                throw error;
+            } finally {
+                if (button) setLoadingState(button, false);
+            }
+        }
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+<style>
+    /* Enhanced Styles */
+    .navbar {
+        backdrop-filter: blur(10px);
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%) !important;
+    }
+
+    .navbar-brand {
+        font-size: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .navbar-brand:hover {
+        transform: translateY(-1px);
+    }
+
+    .nav-link {
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border-radius: 6px;
+        margin: 0 2px;
+    }
+
+    .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .nav-link.active {
+        background-color: rgba(255, 255, 255, 0.2);
+        font-weight: 600;
+    }
+
+    .dropdown-menu {
+        border: none;
+        border-radius: 10px;
+        margin-top: 8px;
+    }
+
+    .dropdown-item {
+        border-radius: 6px;
+        margin: 2px 8px;
+        transition: all 0.3s ease;
+    }
+
+    .dropdown-item:hover {
+        background-color: #f8f9fa;
+        transform: translateX(5px);
+    }
+
+    .user-avatar {
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .main-content {
+        min-height: calc(100vh - 160px);
+    }
+
+    .footer {
+        margin-top: auto;
+    }
+
+    .badge {
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    /* Smooth transitions for all interactive elements */
+    .btn, .card, .nav-link, .dropdown-item {
+        transition: all 0.3s ease;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+    }
+
+    /* Responsive improvements */
+    @@media (max-width: 768px) {
+        .navbar-nav .nav-link {
+            margin: 2px 0;
+        }
+        
+        .dropdown-menu {
+            border-radius: 0 0 10px 10px;
+        }
+    }
+
+    /* Animation for alerts */
+    .alert {
+        transition: all 0.3s ease;
+    }
+
+    /* Loading animation */
+    .fa-spinner {
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>

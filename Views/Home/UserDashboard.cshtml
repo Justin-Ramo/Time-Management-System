@@ -1,0 +1,205 @@
+@{
+    ViewData["Title"] = "User Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card glass-card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-user-clock fa-4x text-primary mb-3"></i>
+                    <h1 class="display-6 fw-bold">Welcome back, @Context.Session.GetString("Username")!</h1>
+                    <p class="lead text-white">Ready to make today productive?</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-tasks fa-2x text-primary mb-2"></i>
+                    <h3 class="text-primary mb-1">@ViewBag.TaskCount</h3>
+                    <p class="text-muted mb-0">Assigned Tasks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h3 class="text-success mb-1">@ViewBag.CompletedTasks</h3>
+                    <p class="text-muted mb-0">Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-hourglass-half fa-2x text-warning mb-2"></i>
+                    <h3 class="text-warning mb-1">@ViewBag.PendingTasks</h3>
+                    <p class="text-muted mb-0">In Progress</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                    <h3 class="text-info mb-1">@ViewBag.TotalHours</h3>
+                    <p class="text-muted mb-0">Hours Logged</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4 mb-3">
+                            <a href="/TimeEntry/Create" class="btn btn-primary btn-lg w-100 py-3">
+                                <i class="fas fa-plus-circle fa-2x mb-2"></i><br>
+                                Log Time
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="/Task/MyTasks" class="btn btn-success btn-lg w-100 py-3">
+                                <i class="fas fa-list-check fa-2x mb-2"></i><br>
+                                View Tasks
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="/TimeEntry" class="btn btn-info btn-lg w-100 py-3">
+                                <i class="fas fa-history fa-2x mb-2"></i><br>
+                                Time History
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="fas fa-exclamation-circle me-2"></i>Pending Tasks
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.RecentTasks != null && ViewBag.RecentTasks.Count > 0)
+                    {
+                        foreach (var task in ViewBag.RecentTasks)
+                        {
+                            <div class="d-flex justify-content-between align-items-center mb-3 p-2 task-item">
+                                <div>
+                                    <h6 class="mb-1">@task.Title</h6>
+                                    <small class="text-muted">Due: @task.DueDate.ToString("MMM dd")</small>
+                                </div>
+                                <span class="badge bg-warning">@task.Priority</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-check fa-2x mb-2"></i>
+                            <p>No pending tasks! Great job!</p>
+                        </div>
+                    }
+                    <div class="text-center mt-3">
+                        <a href="/Task/MyTasks" class="btn btn-outline-warning btn-sm">View All Tasks</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0 text-white">
+                        <i class="fas fa-clock me-2"></i>Recent Time Entries
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.RecentTimeEntries != null && ViewBag.RecentTimeEntries.Count > 0)
+                    {
+                        foreach (var entry in ViewBag.RecentTimeEntries)
+                        {
+                            <div class="d-flex justify-content-between align-items-center mb-3 p-2 time-entry-item">
+                                <div>
+                                    <h6 class="mb-1">@entry.TaskTitle</h6>
+                                    <small class="text-muted">@entry.StartTime.ToString("MMM dd, hh:mm tt")</small>
+                                </div>
+                                <span class="badge bg-primary">@entry.Duration.ToString("0.0")h</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-clock fa-2x mb-2"></i>
+                            <p>No time entries yet</p>
+                        </div>
+                    }
+                    <div class="text-center mt-3">
+                        <a href="/TimeEntry" class="btn btn-outline-info btn-sm">View All Entries</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .glass-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .stat-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid var(--primary);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .task-item, .time-entry-item {
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .task-item:hover, .time-entry-item:hover {
+        background-color: rgba(0,0,0,0.02);
+        transform: translateX(5px);
+    }
+
+    .btn-lg {
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-lg:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+</style>

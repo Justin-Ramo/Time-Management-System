@@ -1,0 +1,198 @@
+@{
+    ViewData["Title"] = "Reports & Analytics";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="fas fa-chart-bar me-2"></i>Reports & Analytics</h2>
+        <p class="text-muted mb-0">Gain insights into team productivity and project progress</p>
+    </div>
+    <div class="btn-group">
+        <button class="btn btn-outline-primary">
+            <i class="fas fa-download me-2"></i>Export
+        </button>
+        <button class="btn btn-outline-primary">
+            <i class="fas fa-filter me-2"></i>Filter
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Productivity Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-placeholder bg-light rounded p-5 text-center">
+                    <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Productivity Chart</h5>
+                    <p class="text-muted">Visual charts and graphs will be displayed here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tachometer-alt me-2"></i>Performance Metrics</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6>Team Productivity Score</h6>
+                    <div class="progress mb-2" style="height: 20px;">
+                        <div class="progress-bar bg-success" style="width: 85%">85%</div>
+                    </div>
+                    <small class="text-muted">+5% from last week</small>
+                </div>
+                <div class="mb-4">
+                    <h6>Project Completion Rate</h6>
+                    <div class="progress mb-2" style="height: 20px;">
+                        <div class="progress-bar bg-info" style="width: 72%">72%</div>
+                    </div>
+                    <small class="text-muted">12% ahead of schedule</small>
+                </div>
+                <div>
+                    <h6>Time Tracking Accuracy</h6>
+                    <div class="progress mb-2" style="height: 20px;">
+                        <div class="progress-bar bg-warning" style="width: 91%">91%</div>
+                    </div>
+                    <small class="text-muted">Excellent tracking consistency</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user-friends me-2"></i>Top Performers</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>John Doe</strong>
+                            <br>
+                            <small class="text-muted">Completed 15 tasks</small>
+                        </div>
+                        <span class="badge bg-success">98%</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>Jane Smith</strong>
+                            <br>
+                            <small class="text-muted">Completed 12 tasks</small>
+                        </div>
+                        <span class="badge bg-success">95%</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>Mike Johnson</strong>
+                            <br>
+                            <small class="text-muted">Completed 10 tasks</small>
+                        </div>
+                        <span class="badge bg-warning">88%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Attention Needed</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-clock me-2"></i>
+                    <strong>3 projects</strong> are behind schedule
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-user-clock me-2"></i>
+                    <strong>5 team members</strong> need task assignments
+                </div>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>8 projects</strong> are on track
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-rocket me-2"></i>Quick Reports</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="card report-card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-clock fa-2x text-primary mb-3"></i>
+                                <h6>Time Tracking</h6>
+                                <p class="text-muted small">Detailed time reports</p>
+                                <button class="btn btn-outline-primary btn-sm">Generate</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card report-card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-tasks fa-2x text-success mb-3"></i>
+                                <h6>Task Completion</h6>
+                                <p class="text-muted small">Task progress reports</p>
+                                <button class="btn btn-outline-primary btn-sm">Generate</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card report-card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-project-diagram fa-2x text-info mb-3"></i>
+                                <h6>Project Status</h6>
+                                <p class="text-muted small">Project health reports</p>
+                                <button class="btn btn-outline-primary btn-sm">Generate</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card report-card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-users fa-2x text-warning mb-3"></i>
+                                <h6>Team Performance</h6>
+                                <p class="text-muted small">Team productivity reports</p>
+                                <button class="btn btn-outline-primary btn-sm">Generate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .chart-placeholder {
+        min-height: 300px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .report-card {
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .report-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary);
+    }
+</style>

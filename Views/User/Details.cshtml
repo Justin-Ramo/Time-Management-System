@@ -1,0 +1,114 @@
+@model TimeManagementSystem.Models.User
+@{
+    ViewData["Title"] = "User Details";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-user me-2 text-white"></i>User Details - @Model.Username
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Username</label>
+                                <p class="form-control-plaintext">@Model.Username</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Email</label>
+                                <p class="form-control-plaintext">@Model.Email</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Role</label>
+                                <p>
+                                    <span class="badge @(Model.Role == "admin" ? "bg-danger" : "bg-info")">
+                                        @Model.Role
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">User ID</label>
+                                <p class="form-control-plaintext">@Model.Id</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Joined Date</label>
+                                <p class="form-control-plaintext">@Model.CreatedAt.ToString("MMM dd, yyyy")</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Account Age</label>
+                                <p class="form-control-plaintext">@((DateTime.Now - Model.CreatedAt).Days) days</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Statistics -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5 class="border-bottom pb-2">User Statistics</h5>
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <div class="p-3 border rounded">
+                                        <h3 class="text-primary mb-1">@Model.TaskCount</h3>
+                                        <small class="text-muted">Assigned Tasks</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="p-3 border rounded">
+                                        <h3 class="text-success mb-1">@Model.TimeEntryCount</h3>
+                                        <small class="text-muted">Time Entries</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="p-3 border rounded">
+                                        <h3 class="text-warning mb-1">@Model.TotalHours.ToString("0.0")</h3>
+                                        <small class="text-muted">Total Hours</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="p-3 border rounded">
+                                        <h3 class="text-info mb-1">@(Model.TaskCount > 0 ? (Model.TotalHours / Model.TaskCount).ToString("0.0") : "0.0")</h3>
+                                        <small class="text-muted">Avg Hours/Task</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a asp-action="Index" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Users
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning me-md-2">
+                            <i class="fas fa-edit me-1"></i>Edit User
+                        </a>
+                        <a asp-action="ChangePassword" asp-route-id="@Model.Id" class="btn btn-info">
+                            <i class="fas fa-key me-1"></i>Change Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
